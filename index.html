@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>iusbuysmeanskin</title>
+    
+    <style>
+        /* Reset everything */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #000000; /* Pure black */
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(0, 0, 0, 0.9);
+            border: 1px solid rgba(200, 100, 255, 0.2);
+            border-radius: 24px;
+            padding: 3rem 2rem;
+            max-width: 800px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 0 60px rgba(200, 50, 200, 0.15);
+        }
+
+        h1 {
+            font-size: 3.2rem;
+            margin-bottom: 0.5rem;
+            /* Pink-purple gradient */
+            background: linear-gradient(135deg, #f472b6, #a855f7, #d946ef);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 900;
+            letter-spacing: 2px;
+        }
+
+        p {
+            font-size: 1.3rem;
+            margin-bottom: 2.8rem;
+            line-height: 1.6;
+            color: #d8b4fe; /* soft purple-pink */
+            font-weight: 300;
+            letter-spacing: 1px;
+        }
+
+        /* The Countdown Display - PERFECT SPACING */
+        #timer {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: nowrap; /* Forces single row */
+        }
+
+        .time-box {
+            background: rgba(255, 255, 255, 0.04);
+            padding: 1rem 0.5rem; /* More breathing room */
+            border-radius: 16px;
+            border: 1px solid rgba(200, 100, 255, 0.15);
+            flex: 1 1 0; /* Equal width */
+            min-width: 70px; /* Prevents boxes from getting too tiny */
+            text-align: center;
+            transition: 0.3s;
+        }
+
+        .time-box:hover {
+            border-color: rgba(200, 100, 255, 0.4);
+            box-shadow: 0 0 25px rgba(200, 50, 200, 0.1);
+        }
+
+        .time-box span {
+            display: block;
+            font-size: 3rem; /* Slightly smaller to fit perfectly inside */
+            font-weight: 900;
+            /* Pink-purple numbers */
+            color: #e879f9;
+            text-shadow: 0 0 30px rgba(200, 50, 200, 0.3);
+            letter-spacing: 2px;
+            font-variant-numeric: tabular-nums;
+            line-height: 1.2; /* Keeps it vertically centered */
+        }
+
+        .time-box label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            color: #a78bfa; /* soft purple */
+            opacity: 0.7;
+            margin-top: 5px;
+            display: block;
+        }
+
+        #expired-message {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #f472b6;
+            display: none;
+            text-shadow: 0 0 40px rgba(200, 50, 200, 0.5);
+        }
+
+        /* Makes it shrink nicely on phones while keeping everything inside the boxes */
+        @media (max-width: 600px) {
+            .container {
+                padding: 2rem 1rem;
+            }
+            h1 {
+                font-size: 2.2rem;
+            }
+            p {
+                font-size: 1rem;
+            }
+            .time-box span {
+                font-size: 2.2rem; /* Shrinks on phones */
+            }
+            .time-box {
+                padding: 0.6rem 0.2rem;
+                min-width: 50px;
+            }
+            #timer {
+                gap: 0.5rem;
+            }
+        }
+
+        /* Extra small screens */
+        @media (max-width: 420px) {
+            .time-box span {
+                font-size: 1.6rem;
+            }
+            .time-box label {
+                font-size: 0.6rem;
+            }
+            .time-box {
+                min-width: 40px;
+                padding: 0.4rem 0.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>iusbuysmeanskin</h1>
+        
+        <!-- Updated text: "Ius will buy me a skin in:" -->
+        <p>Ius will buy me a skin in:</p>
+
+        <!-- Countdown Timer Area -->
+        <div id="timer">
+            <div class="time-box">
+                <span id="days">00</span>
+                <label>Days</label>
+            </div>
+            <div class="time-box">
+                <span id="hours">00</span>
+                <label>Hours</label>
+            </div>
+            <div class="time-box">
+                <span id="minutes">00</span>
+                <label>Minutes</label>
+            </div>
+            <div class="time-box">
+                <span id="seconds">00</span>
+                <label>Seconds</label>
+            </div>
+        </div>
+        <div id="expired-message">🎉 Time's up! 🎉</div>
+    </div>
+
+    <script>
+        // --- TARGET: 31st August 2027 at 6:39 PM ---
+        const targetDate = new Date(2027, 7, 31, 18, 39, 0).getTime();
+
+        const daysEl = document.getElementById('days');
+        const hoursEl = document.getElementById('hours');
+        const minutesEl = document.getElementById('minutes');
+        const secondsEl = document.getElementById('seconds');
+        const timerContainer = document.getElementById('timer');
+        const expiredMsg = document.getElementById('expired-message');
+
+        function updateCountdown() {
+            const now = new Date().getTime();
+            const difference = targetDate - now;
+
+            if (difference < 0) {
+                timerContainer.style.display = 'none';
+                expiredMsg.style.display = 'block';
+                clearInterval(interval);
+                return;
+            }
+
+            const days = Math.floor(difference / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((difference % (1000 * 60)) / 1000);
+
+            daysEl.textContent = String(days).padStart(2, '0');
+            hoursEl.textContent = String(hours).padStart(2, '0');
+            minutesEl.textContent = String(minutes).padStart(2, '0');
+            secondsEl.textContent = String(seconds).padStart(2, '0');
+        }
+
+        const interval = setInterval(updateCountdown, 1000);
+        updateCountdown();
+    </script>
+
+</body>
+</html>
