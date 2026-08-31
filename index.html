@@ -178,41 +178,52 @@
     </div>
 
     <script>
-        // --- TARGET: 31st August 2027 at 6:39 PM ---
-        const targetDate = new Date(2027, 7, 31, 18, 39, 0).getTime();
+    // --- TARGET: 31st August 2027 at 6:39 PM ---
+    const targetDate = new Date(2027, 7, 31, 18, 39, 0).getTime();
+    let notificationSent = false; // So it only sends once
 
-        const daysEl = document.getElementById('days');
-        const hoursEl = document.getElementById('hours');
-        const minutesEl = document.getElementById('minutes');
-        const secondsEl = document.getElementById('seconds');
-        const timerContainer = document.getElementById('timer');
-        const expiredMsg = document.getElementById('expired-message');
+    const daysEl = document.getElementById('days');
+    const hoursEl = document.getElementById('hours');
+    const minutesEl = document.getElementById('minutes');
+    const secondsEl = document.getElementById('seconds');
+    const timerContainer = document.getElementById('timer');
+    const expiredMsg = document.getElementById('expired-message');
 
-        function updateCountdown() {
-            const now = new Date().getTime();
-            const difference = targetDate - now;
+    function updateCountdown() {
+        const now = new Date().getTime();
+        const difference = targetDate - now;
 
-            if (difference < 0) {
-                timerContainer.style.display = 'none';
-                expiredMsg.style.display = 'block';
-                clearInterval(interval);
-                return;
+        if (difference < 0) {
+            timerContainer.style.display = 'none';
+            expiredMsg.style.display = 'block';
+            clearInterval(interval);
+
+            // --- SEND REMINDER NOTIFICATION (ONLY ONCE) ---
+            if (!notificationSent && 'Notification' in window) {
+                Notification.requestPermission().then(perm => {
+                    if (perm === 'granted') {
+                        new Notification('🎉 Time is up!', {
+                            body: 'Ius will buy you a skin RIGHT NOW!',
+                            icon: '🎁'
+                        });
+                    }
+                });
+                notificationSent = true;
             }
-
-            const days = Math.floor(difference / (1000 * 60 * 60 * 24));
-            const hours = Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-            const minutes = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
-            const seconds = Math.floor((difference % (1000 * 60)) / 1000);
-
-            daysEl.textContent = String(days).padStart(2, '0');
-            hoursEl.textContent = String(hours).padStart(2, '0');
-            minutesEl.textContent = String(minutes).padStart(2, '0');
-            secondsEl.textContent = String(seconds).padStart(2, '0');
+            return;
         }
 
-        const interval = setInterval(updateCountdown, 1000);
-        updateCountdown();
-    </script>
+        const days = Math.floor(difference / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const minutes = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((difference % (1000 * 60)) / 1000);
 
-</body>
-</html>
+        daysEl.textContent = String(days).padStart(2, '0');
+        hoursEl.textContent = String(hours).padStart(2, '0');
+        minutesEl.textContent = String(minutes).padStart(2, '0');
+        secondsEl.textContent = String(seconds).padStart(2, '0');
+    }
+
+    const interval = setInterval(updateCountdown, 1000);
+    updateCountdown();
+</script>
